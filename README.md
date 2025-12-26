@@ -25,6 +25,58 @@ This application is configured with OpenTelemetry to export:
 - **Traces** - Distributed tracing for HTTP requests
 - **Metrics** - JVM and application metrics
 
+### W3C Trace Context Propagation
+
+The application fully supports the [W3C Trace Context](https://www.w3.org/TR/trace-context/) standard for distributed tracing.
+
+**Headers (request & response):**
+
+| Header | Description |
+|--------|-------------|
+| `traceparent` | Main trace context header with trace ID, span ID, and flags |
+| `tracestate` | Optional vendor-specific trace information |
+
+**`traceparent` Format:**
+```
+{version}-{trace-id}-{parent-id}-{trace-flags}
+   00    -  32 hex  -  16 hex   -    01/00
+```
+
+| Field | Length | Description |
+|-------|--------|-------------|
+| version | 2 chars | Always `00` |
+| trace-id | 32 chars | Unique trace identifier |
+| parent-id | 16 chars | Span ID of the parent |
+| trace-flags | 2 chars | `01` = sampled, `00` = not sampled |
+
+**Example response:**
+```bash
+$ curl -v 'http://localhost:8090/template/app/info'
+< HTTP/1.1 200
+< traceparent: 00-4bf92f3577b34da6a3ce929d0e0e4736-00f067aa0ba902b7-01
+< tracestate: 
+```
+
+**Propagate trace context from upstream services:**
+```bash
+curl -v \
+  -H "traceparent: 00-4bf92f3577b34da6a3ce929d0e0e4736-00f067aa0ba902b7-01" \
+  'http://localhost:8090/template/app/info'
+```
+
+**With vendor-specific tracestate:**
+```bash
+curl -v \
+  -H "traceparent: 00-4bf92f3577b34da6a3ce929d0e0e4736-00f067aa0ba902b7-01" \
+  -H "tracestate: vendor1=value1,vendor2=value2" \
+  'http://localhost:8090/template/app/info'
+```
+
+**Quick test to see trace headers only:**
+```bash
+curl -s -D - -o /dev/null 'http://localhost:8090/template/app/info' | grep -i trace
+```
+
 ### Architecture
 
 ```
