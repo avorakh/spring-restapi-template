@@ -1,7 +1,38 @@
 spring:
   application:
-    name: Spring REST API Template
+    name: spring-restapi-template
 server:
   port: 8090
   servlet:
     context-path: /template
+
+# Actuator endpoints for health and metrics
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics,prometheus
+  endpoint:
+    health:
+      show-details: always
+
+# OpenTelemetry Configuration
+otel:
+  sdk:
+    disabled: ${OTEL_SDK_DISABLED:false}
+  service:
+    name: ${spring.application.name}
+  exporter:
+    otlp:
+      endpoint: ${OTEL_EXPORTER_OTLP_ENDPOINT:http://localhost:4318}
+      protocol: ${OTEL_EXPORTER_OTLP_PROTOCOL:http/protobuf}
+  logs:
+    exporter: ${OTEL_LOGS_EXPORTER:otlp}
+  traces:
+    exporter: ${OTEL_TRACES_EXPORTER:otlp}
+  metrics:
+    exporter: ${OTEL_METRICS_EXPORTER:otlp}
+  resource:
+    attributes:
+      service.version: 0.3.0-SNAPSHOT
+      deployment.environment: ${DEPLOYMENT_ENV:local}
