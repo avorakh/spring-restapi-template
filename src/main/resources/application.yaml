@@ -32,6 +32,7 @@ otel:
     exporter: ${OTEL_TRACES_EXPORTER:otlp}
   metrics:
     exporter: ${OTEL_METRICS_EXPORTER:otlp}
+  propagators: ${OTEL_PROPAGATORS:tracecontext,baggage}
   resource:
     attributes:
       service.version: 0.3.0-SNAPSHOT
