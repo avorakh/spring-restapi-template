@@ -21,6 +21,12 @@ public class AppInfoController {
     @GetMapping("/app/info")
     public @NonNull AppInfoMeta getAppInfo() {
 
-        return appInfoService.getAppInfo();
+        log.info("GET /app/info - request received");
+
+        var info = appInfoService.getAppInfo();
+
+        log.info("GET /app/info - request completed successfully. response=[{}]", info);
+
+        return info;
     }
 }

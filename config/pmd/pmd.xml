@@ -11,6 +11,7 @@
         <exclude name="LooseCoupling" />
         <exclude name="JUnitUseExpected" />
         <exclude name="UnitTestShouldIncludeAssert" />
+        <exclude name="UseVarargs" />
     </rule>
     <rule ref="category/java/design.xml/TooManyMethods">
         <properties>
@@ -25,6 +26,7 @@
         <exclude name="ShortVariable" />
         <exclude name="CommentDefaultAccessModifier" />
         <exclude name="UseExplicitTypes" />
+        <exclude name="OnlyOneReturn" />
     </rule>
     <rule ref="category/java/codestyle.xml/ShortVariable">
         <properties>
@@ -56,6 +58,12 @@
 
     <rule ref="category/java/documentation.xml">
         <exclude name="CommentRequired" />
+    </rule>
+    <rule ref="category/java/documentation.xml/CommentSize">
+        <properties>
+            <property name="maxLines" value="10" />
+            <property name="maxLineLength" value="120" />
+        </properties>
     </rule>
 
     <rule ref="category/java/multithreading.xml"/>
