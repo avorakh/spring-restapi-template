@@ -24,9 +24,14 @@ import org.springframework.web.servlet.HandlerInterceptor;
 @Component
 public class TracingHeaderInterceptor implements HandlerInterceptor {
 
-    public static final String TRACEPARENT_HEADER = "traceparent";
-    public static final String TRACESTATE_HEADER = "tracestate";
+    private static final String TRACEPARENT_HEADER = "traceparent";
+    private static final String TRACESTATE_HEADER = "tracestate";
     private static final String TRACE_CONTEXT_VERSION = "00";
+    private static final String SAMPLED = "01";
+    private static final String NOT_SAMPLED = "00";
+    private static final String TRACEPARENT_FORMAT = "%s-%s-%s-%s";
+    private static final String COMMA = ",";
+    private static final String EQUAL = "=";
 
     @Override
     public boolean preHandle(
@@ -45,7 +50,7 @@ public class TracingHeaderInterceptor implements HandlerInterceptor {
         return true;
     }
 
-    @Nullable private String buildTraceparent(HttpServletRequest request) {
+    private @Nullable String buildTraceparent(@NonNull HttpServletRequest request) {
 
         String incomingTraceparent = request.getHeader(TRACEPARENT_HEADER);
         if (isNotBlank(incomingTraceparent)) {
@@ -60,7 +65,7 @@ public class TracingHeaderInterceptor implements HandlerInterceptor {
         return null;
     }
 
-    @Nullable private String extractTracestate(HttpServletRequest request) {
+    private @Nullable String extractTracestate(@NonNull HttpServletRequest request) {
 
         String incomingTracestate = request.getHeader(TRACESTATE_HEADER);
         if (isNotBlank(incomingTracestate)) {
@@ -70,19 +75,23 @@ public class TracingHeaderInterceptor implements HandlerInterceptor {
         SpanContext spanContext = Span.current().getSpanContext();
         if (spanContext.isValid() && !spanContext.getTraceState().isEmpty()) {
             return spanContext.getTraceState().asMap().entrySet().stream()
-                    .map(e -> e.getKey() + "=" + e.getValue())
-                    .reduce((a, b) -> a + "," + b)
+                    .map(e -> e.getKey() + EQUAL + e.getValue())
+                    .reduce((a, b) -> a + COMMA + b)
                     .orElse(null);
         }
 
         return null;
     }
 
-    private String formatTraceparent(SpanContext spanContext) {
+    private @NonNull String formatTraceparent(@NonNull SpanContext spanContext) {
 
-        String traceFlags = spanContext.getTraceFlags().equals(TraceFlags.getSampled()) ? "01" : "00";
+        String traceFlags = spanContext.getTraceFlags().equals(TraceFlags.getSampled()) ? SAMPLED : NOT_SAMPLED;
         return String.format(
-                "%s-%s-%s-%s", TRACE_CONTEXT_VERSION, spanContext.getTraceId(), spanContext.getSpanId(), traceFlags);
+                TRACEPARENT_FORMAT,
+                TRACE_CONTEXT_VERSION,
+                spanContext.getTraceId(),
+                spanContext.getSpanId(),
+                traceFlags);
     }
 
     private boolean isNotBlank(@Nullable String value) {

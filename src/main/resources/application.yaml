@@ -27,11 +27,16 @@ otel:
       endpoint: ${OTEL_EXPORTER_OTLP_ENDPOINT:http://localhost:4318}
       protocol: ${OTEL_EXPORTER_OTLP_PROTOCOL:http/protobuf}
   logs:
-    exporter: ${OTEL_LOGS_EXPORTER:otlp}
+    # otlp to enable logs exporter
+    exporter: ${OTEL_LOGS_EXPORTER:none}
+
   traces:
-    exporter: ${OTEL_TRACES_EXPORTER:otlp}
+    # otlp to enable traces exporter
+    exporter: ${OTEL_TRACES_EXPORTER:none}
+
   metrics:
-    exporter: ${OTEL_METRICS_EXPORTER:otlp}
+    # otlp to enable metrics exporter
+    exporter: ${OTEL_METRICS_EXPORTER:none}
   propagators: ${OTEL_PROPAGATORS:tracecontext,baggage}
   resource:
     attributes:

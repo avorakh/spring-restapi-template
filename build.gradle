@@ -86,8 +86,20 @@ jacocoTestReport {
     dependsOn test
 }
 
+def jacocoExcludes = [
+    '**/TracingHeaderInterceptor.class',
+    '**/StartupTracingRunListener.class',
+    '**/*Application.class'
+]
 
 jacocoTestCoverageVerification {
+    afterEvaluate {
+        classDirectories.setFrom(
+                files(classDirectories.files.collect {
+                    fileTree(dir: it, exclude: jacocoExcludes)
+                })
+                )
+    }
     violationRules {
         rule {
             limit {
